@@ -1,4 +1,4 @@
-const CACHE_NAME = "life-dialogue-v1";
+const CACHE_NAME = "life-dialogue-v2";
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
