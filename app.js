@@ -1,5 +1,4 @@
 const app = document.getElementById("app");
-const app = document.getElementById("app");
 
 app.innerHTML = `
   <h1>LIFE DIALOGUE</h1>
@@ -9,7 +8,7 @@ app.innerHTML = `
     <h2 id="question">今、どんな気持ちですか？</h2>
     <textarea id="answer" placeholder="自由に書いてください"></textarea>
     <button id="next">次へ進む</button>
-    <div id="result"></div>
+    <p id="message"></p>
   </section>
 
   <section>
@@ -32,7 +31,7 @@ let answers = [];
 const question = document.getElementById("question");
 const answer = document.getElementById("answer");
 const next = document.getElementById("next");
-const result = document.getElementById("result");
+const message = document.getElementById("message");
 const history = document.getElementById("history");
 
 function showHistory() {
@@ -40,76 +39,72 @@ function showHistory() {
     localStorage.getItem("lifeDialogueHistory") || "[]"
   );
 
-  history.innerHTML = records.length
-    ? records.map((item, index) => `
-        <article style="text-align:left;padding:12px;border-bottom:1px solid #ccc">
-          <strong>${item.date}</strong>
-          <p>${item.text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>")}</p>
-        </article>
-      `).join("")
-    : "<p>まだ記録はありません。</p>";
+  history.innerHTML = "";
+
+  if (records.length === 0) {
+    history.textContent = "まだ記録はありません。";
+    return;
+  }
+
+  records.forEach((record) => {
+    const article = document.createElement("article");
+    const date = document.createElement("strong");
+    const content = document.createElement("p");
+
+    date.textContent = record.date;
+    content.textContent = record.text;
+
+    article.appendChild(date);
+    article.appendChild(content);
+    history.appendChild(article);
+  });
 }
 
 next.addEventListener("click", () => {
   const value = answer.value.trim();
 
   if (!value) {
-    result.textContent = "まずは言葉にしてみましょう。";
+    message.textContent = "まずは言葉にしてみましょう。";
     return;
   }
 
   answers.push(value);
   answer.value = "";
-  result.textContent = "";
-
+  message.textContent = "";
   step++;
 
   if (step < questions.length) {
     question.textContent = questions[step];
-    next.textContent = step === questions.length - 1
-      ? "対話を保存する"
-      : "次へ進む";
-  } else {
-    const record = {
-      date: new Date().toLocaleString("ja-JP"),
-      text: questions.map((q, i) =>
-        q + "\n" + answers[i]
-      ).join("\n\n")
-    };
-
-    const records = JSON.parse(
-      localStorage.getItem("lifeDialogueHistory") || "[]"
-    );
-
-    records.unshift(record);
-    localStorage.setItem(
-      "lifeDialogueHistory",
-      JSON.stringify(records)
-    );
-
-    result.textContent = "対話を保存しました。お疲れさまでした。";
-    step = 0;
-    answers = [];
-    question.textContent = questions[0];
-    next.textContent = "次へ進む";
-    showHistory();
+    if (step === questions.length - 1) {
+      next.textContent = "対話を保存する";
+    }
+    return;
   }
+
+  const record = {
+    date: new Date().toLocaleString("ja-JP"),
+    text: questions.map((q, i) => q + "\n" + answers[i]).join("\n\n")
+  };
+
+  const records = JSON.parse(
+    localStorage.getItem("lifeDialogueHistory") || "[]"
+  );
+
+  records.unshift(record);
+
+  localStorage.setItem(
+    "lifeDialogueHistory",
+    JSON.stringify(records)
+  );
+
+  message.textContent = "対話を保存しました。";
+
+  step = 0;
+  answers = [];
+  question.textContent = questions[0];
+  next.textContent = "次へ進む";
+
+  showHistory();
 });
 
 showHistory();
-app.innerHTML = `
-  <h1>LIFE DIALOGUE</h1>
-  <p>自分と対話し、未来をつくる。</p>
-  <section>
-    <h2>今日の自分に問いかける</h2>
-    <textarea id="reflection" placeholder="今、感じていることを書いてみましょう"></textarea>
-    <button id="save">保存する</button>
-    <p id="message"></p>
-  </section>
-`;
-
-document.getElementById("save").addEventListener("click", () => {
-  const value = document.getElementById("reflection").value;
-  localStorage.setItem("lifeDialogueReflection", value);
-  document.getElementById("message").textContent = "保存しました。";
-});
