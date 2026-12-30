@@ -1,0 +1,21 @@
+{
+  "name": "LIFE DIALOGUE",
+  "short_name": "LIFE DIALOGUE",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#172b35",
+  "theme_color": "#172b35",
+  "description": "自分と対話し、未来をつくる。",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
