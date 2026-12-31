@@ -17,32 +17,61 @@ app.innerHTML = `
   </section>
 `;
 
-const questions = [
-  "今、どんな気持ちですか？",
-  "なぜ、そう感じたのでしょう？",
-  "その気持ちの奥に、どんな願いがありますか？",
-  "今回の対話で気付いたことは何ですか？",
-  "その気付きを、明日からどう行動に移しますか？"
-];
-
-let step = 0;
-let answers = [];
-
 const question = document.getElementById("question");
 const answer = document.getElementById("answer");
 const next = document.getElementById("next");
 const message = document.getElementById("message");
-const history = document.getElementById("history");
+const historyBox = document.getElementById("history");
+
+let step = 0;
+let dialogue = [];
+let currentQuestion = "今、どんな気持ちですか？";
+
+function selectQuestion(value, step) {
+  if (step === 1) {
+    if (/不安|怖い|心配/.test(value)) {
+      return "何があなたを不安にさせていますか？";
+    }
+
+    if (/嬉しい|楽しい|幸せ/.test(value)) {
+      return "その気持ちを生み出したものは何ですか？";
+    }
+
+    if (/疲れ|辛い|苦しい|つらい/.test(value)) {
+      return "今、自分に必要なものは何だと思いますか？";
+    }
+
+    if (/怒り|イライラ|腹が立つ/.test(value)) {
+      return "本当は何を大切にしたかったのでしょう？";
+    }
+
+    if (/悲しい|寂しい|孤独/.test(value)) {
+      return "その気持ちの奥に、どんな願いがありますか？";
+    }
+
+    return "なぜ、そう感じたのでしょう？";
+  }
+
+  if (step === 2) {
+    return "その出来事を別の視点から見ると、何が見えてきますか？";
+  }
+
+  if (step === 3) {
+    return "あなたが本当に大切にしたいことは何ですか？";
+  }
+
+  return "これから、どんな小さな行動を始めますか？";
+}
 
 function showHistory() {
   const records = JSON.parse(
     localStorage.getItem("lifeDialogueHistory") || "[]"
   );
 
-  history.innerHTML = "";
+  historyBox.innerHTML = "";
 
   if (records.length === 0) {
-    history.textContent = "まだ記録はありません。";
+    historyBox.textContent = "まだ記録がありません。";
     return;
   }
 
@@ -53,10 +82,11 @@ function showHistory() {
 
     date.textContent = record.date;
     content.textContent = record.text;
+    content.style.whiteSpace = "pre-wrap";
 
     article.appendChild(date);
     article.appendChild(content);
-    history.appendChild(article);
+    historyBox.appendChild(article);
   });
 }
 
@@ -68,29 +98,31 @@ next.addEventListener("click", () => {
     return;
   }
 
-  answers.push(value);
+  dialogue.push(currentQuestion + "\n" + value);
+
   answer.value = "";
   message.textContent = "";
   step++;
 
-  if (step < questions.length) {
-    question.textContent = questions[step];
-    if (step === questions.length - 1) {
+  if (step < 5) {
+    currentQuestion = selectQuestion(value, step);
+    question.textContent = currentQuestion;
+
+    if (step === 4) {
       next.textContent = "対話を保存する";
     }
+
     return;
   }
-
-  const record = {
-    date: new Date().toLocaleString("ja-JP"),
-    text: questions.map((q, i) => q + "\n" + answers[i]).join("\n\n")
-  };
 
   const records = JSON.parse(
     localStorage.getItem("lifeDialogueHistory") || "[]"
   );
 
-  records.unshift(record);
+  records.unshift({
+    date: new Date().toLocaleString("ja-JP"),
+    text: dialogue.join("\n\n")
+  });
 
   localStorage.setItem(
     "lifeDialogueHistory",
@@ -100,8 +132,9 @@ next.addEventListener("click", () => {
   message.textContent = "対話を保存しました。";
 
   step = 0;
-  answers = [];
-  question.textContent = questions[0];
+  dialogue = [];
+  currentQuestion = "今、どんな気持ちですか？";
+  question.textContent = currentQuestion;
   next.textContent = "次へ進む";
 
   showHistory();
