@@ -352,4 +352,94 @@ $("next").addEventListener("click", () => {
   showQuestion(value);
 });
 
-showHistory();
+showHistory();　// LIFE DIALOGUE Ver.6
+
+const practiceScenarios = {
+  listening: {
+    title: "傾聴・共感",
+    lesson: "相手の話を受け止め、理解することから始めましょう。",
+    questions: [
+      "相手が「最近、疲れているんだ」と話しました。どう返しますか？",
+      "相手の気持ちを理解するために、何を質問しますか？",
+      "相手が「誰にも相談できなくて」と話しました。どう返しますか？",
+      "アドバイスを求められていない場合、どう接しますか？",
+      "今回の学びを日常でどう活かしますか？"
+    ],
+    summary: "相手の話を遮らず、気持ちを受け止めることを意識しましょう。"
+  },
+
+  interest: {
+    title: "興味付け・質問力",
+    lesson: "相手の関心や価値観を理解することから対話を広げましょう。",
+    questions: [
+      "相手が「毎日同じことの繰り返しだ」と話しました。どう返しますか？",
+      "相手が本当にやりたいことを知るには、何を質問しますか？",
+      "自分の活動を押し付けずに伝えるには、どう話しますか？",
+      "相手が興味を示したら、どんな質問をしますか？",
+      "相手の意思を尊重するために何を意識しますか？"
+    ],
+    summary: "興味付けは説得ではなく、相互理解のきっかけをつくることです。"
+  },
+
+  love: {
+    title: "恋愛・信頼関係",
+    lesson: "お互いの気持ちと価値観を尊重しましょう。",
+    questions: [
+      "相手が「最近、忙しくて余裕がない」と話しました。どう返しますか？",
+      "相手が安心して話せるように、何を質問しますか？",
+      "相手の価値観を知るために、どんな会話をしますか？",
+      "自分と相手の意見が違ったとき、どう伝えますか？",
+      "信頼関係を育てるために何を実践しますか？"
+    ],
+    summary: "相手を変えようとするのではなく、お互いを理解することを大切にしましょう。"
+  },
+
+  work: {
+    title: "仕事・問題解決",
+    lesson: "問題の背景を理解し、相手と一緒に解決方法を考えましょう。",
+    questions: [
+      "同僚が「仕事がうまく進まない」と相談してきました。どう返しますか？",
+      "問題の背景を知るために、何を質問しますか？",
+      "事実と自分の解釈をどう区別しますか？",
+      "相手と一緒に解決策を考えるには、どう話しますか？",
+      "次の具体的な行動をどう決めますか？"
+    ],
+    summary: "解決策を押し付けず、問題の共有と協働を意識しましょう。"
+  },
+
+  daily: {
+    title: "日常会話",
+    lesson: "相手への関心と自然な自己開示を組み合わせましょう。",
+    questions: [
+      "相手が「今日は休みだった」と話しました。どう返しますか？",
+      "会話を自然に広げる質問を考えてください。",
+      "自分の経験を交えて、どう返しますか？",
+      "相手の話から価値観を知るには、何を質問しますか？",
+      "次の会話で何を意識しますか？"
+    ],
+    summary: "質問と自己開示のバランスを取り、自然な会話を楽しみましょう。"
+  }
+};
+
+const practiceMenu = document.createElement("div");
+
+const practiceHeading = document.createElement("h2");
+practiceHeading.textContent = "実践会話トレーニング";
+practiceMenu.appendChild(practiceHeading);
+
+Object.entries(practiceScenarios).forEach(([key, scenario]) => {
+  const modeKey = "practice_" + key;
+
+  modes[modeKey] = scenario;
+
+  const button = document.createElement("button");
+  button.textContent = scenario.title;
+
+  button.addEventListener("click", () => {
+    startMode(modeKey);
+  });
+
+  practiceMenu.appendChild(button);
+});
+
+$("menu").appendChild(practiceMenu);
